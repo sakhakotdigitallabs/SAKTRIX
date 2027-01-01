@@ -142,6 +142,20 @@ def test_release_script_emits_sbom_hashes_and_signed_manifest_steps():
     assert "ApplicationExecutableHash" in script
 
 
+def test_release_script_unsigned_preparation_is_explicit_and_isolated():
+    script = (ROOT / "scripts" / "build_windows_release.ps1").read_text(
+        encoding="utf-8"
+    )
+    assert "[switch]$PrepareForSignPath" in script
+    assert '$Sign -and $PrepareForSignPath' in script
+    assert "$PrepareForSignPath -and [string]::IsNullOrWhiteSpace($OutputDirectory)" in script
+    assert '$ArtifactPrefix = if ($PrepareForSignPath)' in script
+    assert '"UNSIGNED-PRE-RELEASE-"' in script
+    assert script.count("if ($Sign) {") == 3
+    assert 'signed = [bool]$Sign' in script
+    assert "not for production installation" in script
+
+
 def test_packaged_entrypoint_imports_app_as_a_package():
     import runpy
 

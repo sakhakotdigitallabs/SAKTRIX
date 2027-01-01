@@ -30,6 +30,13 @@ The generated lock is a release input and must be reviewed and retained with the
 4. Validate MSI metadata, file inventory, and checksums from a separate standard-user account on the laptop. Do not publish if the script, WiX, dependency audit, or signature verification fails.
 5. Verify the Authenticode signatures and timestamps on both `SAKTRIX.exe` and the MSI independently. No private key or certificate is embedded in the repository.
 
+## Unsigned prerelease exception
+
+- The only unsigned build mode is `-PrepareForSignPath`, which requires a new or empty dedicated `-OutputDirectory`; the default build still refuses to run without `-Sign`.
+- The GitHub Actions workflow creates a public prerelease only from a tag matching `v<VERSION>-unsigned.<number>`. Its MSI, release title, and release notes identify it as an **UNSIGNED PRE-RELEASE**.
+- Verify the release manifest reports `signed: false` for both the executable and MSI. Never describe or use this as a signed/production release, and do not install it for routine use.
+- Publication is not evidence of SignPath acceptance or affiliation. A signed release still requires explicit project acceptance and a human-approved signing workflow, or an eligible code-signing certificate.
+
 ## Installer lifecycle and platform checks
 
 - [ ] Install as a standard non-admin user in a separate local Windows account on the laptop. This same-machine check is not equivalent to a clean VM test.

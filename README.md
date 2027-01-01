@@ -28,7 +28,7 @@ saktrix
 
 ## Build a Windows per-user MSI
 
-Install WiX Toolset v4 or newer and use a clean 64-bit Python 3.11 build environment from the hash-pinned `requirements-win-py311.lock`. A lock file is present in this workspace and must be reviewed and retained with release sources. The script requires the lock, a trusted code-signing certificate, and SignTool; it signs both the application executable and MSI and creates a CycloneDX dependency SBOM, SHA-256 files, and release manifest.
+Install WiX Toolset v4 or newer and use a clean 64-bit Python 3.11 build environment from the hash-pinned `requirements-win-py311.lock`. The normal build requires a trusted code-signing certificate and SignTool; it signs both the application executable and MSI and creates a CycloneDX dependency SBOM, SHA-256 files, and release manifest.
 
 ```powershell
 # Build a signed release using a trusted certificate in the current user's certificate store:
@@ -36,6 +36,19 @@ Install WiX Toolset v4 or newer and use a clean 64-bit Python 3.11 build environ
 ```
 
 The MSI targets Windows x64 and per-user installation. No signed release is included in this repository.
+
+### Unsigned prerelease preparation
+
+The GitHub Actions workflow runs tests and produces a conspicuously labeled unsigned prerelease only for a pushed tag matching `v<VERSION>-unsigned.<number>` (for example `v0.8.0-unsigned.1`). The release title, MSI filename, and release notes explicitly say **UNSIGNED PRE-RELEASE**. This workflow does not claim SignPath affiliation or create a signed release.
+
+For a local preparation build, pass a new or empty dedicated output directory. This mode skips Authenticode signing only; it does not change the default build refusal or enable live trading:
+
+```powershell
+.\scripts\build_windows_release.ps1 -PrepareForSignPath `
+  -OutputDirectory .\releases\unsigned-prerelease
+```
+
+Do not install or distribute this unsigned artifact as a production release. The release manifest must report both the executable and MSI as unsigned.
 
 ## License and signing status
 
