@@ -1,0 +1,79 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="SAKTRIX"
+    Manufacturer="Sakhakot Digital Labs"
+    Version="$(var.AppVersion)"
+    UpgradeCode="{D70EF08F-01CE-4A58-A4F8-17E8351CA111}"
+    Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of SAKTRIX is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="LocalProgramsFolder" Name="Programs">
+        <Directory Id="CompanyInstallFolder" Name="Sakhakot Digital Labs">
+          <Directory Id="INSTALLFOLDER" Name="SAKTRIX" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="SAKTRIXStartMenuFolder" Name="SAKTRIX" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="SAKTRIX" Level="1">
+      <ComponentGroupRef Id="ApplicationFiles" />
+      <ComponentRef Id="RemoveLocalProgramsFolder" />
+      <ComponentRef Id="RemoveCompanyInstallFolder" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <Component
+      Id="StartMenuShortcut"
+      Directory="SAKTRIXStartMenuFolder"
+      Guid="{A5E78C68-4D4B-46C9-8E9E-87C9ECF1EE98}">
+      <Shortcut
+        Id="SAKTRIXStartMenuShortcut"
+        Name="SAKTRIX"
+        Target="[INSTALLFOLDER]SAKTRIX.exe"
+        WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="RemoveSAKTRIXStartMenuFolder" On="uninstall" />
+      <RegistryValue
+        Root="HKCU"
+        Key="Software\Sakhakot Digital Labs\SAKTRIX"
+        Name="StartMenuShortcutInstalled"
+        Type="integer"
+        Value="1"
+        KeyPath="yes" />
+    </Component>
+  </Fragment>
+
+  <Fragment>
+    <Component
+      Id="RemoveLocalProgramsFolder"
+      Directory="LocalProgramsFolder"
+      Guid="{AC4EC967-DAA2-5A55-9D2A-68C0577757F7}">
+      <RemoveFolder Id="RemoveLocalProgramsFolderEntry" On="uninstall" />
+      <RegistryValue
+        Root="HKCU"
+        Key="Software\Sakhakot Digital Labs\SAKTRIX\InstallerDirectories"
+        Name="LocalProgramsFolder"
+        Type="integer"
+        Value="1"
+        KeyPath="yes" />
+    </Component>
+    <Component
+      Id="RemoveCompanyInstallFolder"
+      Directory="CompanyInstallFolder"
+      Guid="{617DB86E-C60B-5CE1-A04A-B24C3332A11E}">
+      <RemoveFolder Id="RemoveCompanyInstallFolderEntry" On="uninstall" />
+      <RegistryValue
+        Root="HKCU"
+        Key="Software\Sakhakot Digital Labs\SAKTRIX\InstallerDirectories"
+        Name="CompanyInstallFolder"
+        Type="integer"
+        Value="1"
+        KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>
